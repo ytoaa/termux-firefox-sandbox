@@ -19,6 +19,11 @@ prefix_placeholder = "@TERMUX_PREFIX@"
 # These are the process policies that intentionally receive the Termux
 # equivalents of Linux /usr/lib, /etc and /usr/share, read-only only.
 runtime_policy_scopes = ["Content", "RDD", "Socket", "Utility"]
+# Socket is declared because it is mapped on <=160 builds.  Firefox 161 retired
+# the socket-process sandbox entirely (broker policy + filter class), so the
+# port resolves that scope as RETIRED, logs it in the build report, and keeps
+# the fail-closed rule for every other disappearance (port/firefox_sandbox_port.py
+# RETIRED_SCOPES).
 runtime_read_subdirs = ["lib", "etc", "share"]
 content_android_read_paths = ["/system/fonts"]
 x11_socket_subpath = "tmp/.X11-unix/X"

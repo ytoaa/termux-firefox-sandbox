@@ -1141,5 +1141,93 @@ print("OK")
 PY
 expect "notes split, hard escalation, summary intact" contains "OK" "$WORK/stdout"
 
+# ===========================================================================
+# Port scope resolution (2026-12-06). Firefox 161 renamed the broker policy
+# construction statement (MakeUnique -> std::make_unique) and removed the whole
+# socket-process sandbox. The port must accept both spellings, retire a scope
+# only when upstream deleted it wholesale, and still fail closed on every other
+# drift (that fail-closed anchor is what turned the build red on 2026-11-19).
+# ===========================================================================
+echo "[47] port: broker scope resolution across 160/161 shapes"
+python3 - "$REPO_ROOT/port/firefox_sandbox_port.py" > "$WORK/stdout" 2>&1 <<'PY'
+import importlib.util, sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location("fsp", path)
+mod = importlib.util.module_from_spec(spec)
+sys.modules["fsp"] = mod
+spec.loader.exec_module(mod)
+
+joined = " ".join(mod.POLICY_CONSTRUCTION_ANCHORS)
+assert "std::make_unique" in joined, "161 spelling missing"
+assert "MakeUnique" in joined, "160 spelling missing"
+assert "Socket" in mod.RETIRED_SCOPES, "Socket retirement missing"
+
+port = mod.Port(Path("/nonexistent"), "/data/data/com.termux/files/usr")
+
+BASE = """
+UniquePtr<SandboxBroker::Policy> SandboxBrokerPolicyFactory::GetRDDPolicy(int aPid) {
+  auto policy = __RDD__;
+  return policy;
+}
+UniquePtr<SandboxBroker::Policy> SandboxBrokerPolicyFactory::GetUtilityProcessPolicy(int aPid) {
+  auto policy = __UTIL__;
+  return policy;
+}
+void SandboxBrokerPolicyFactory::InitContentPolicy() {
+  SandboxBroker::Policy* policy = new SandboxBroker::Policy;
+}
+"""
+SOCKET = """
+UniquePtr<SandboxBroker::Policy> SandboxBrokerPolicyFactory::GetSocketProcessPolicy(int aPid) {
+  auto policy = std::make_unique<SandboxBroker::Policy>();
+  return policy;
+}
+"""
+
+def text(rdd, util, socket=False):
+    t = BASE.replace("__RDD__", rdd).replace("__UTIL__", util)
+    return t + (SOCKET if socket else "")
+
+def labels(t):
+    return [x[3] for x in port.broker_targets(t, record_retired=False)]
+
+# 161 shape: std::make_unique, socket function gone -> retired scope dropped
+assert labels(text("std::make_unique<SandboxBroker::Policy>()",
+                   "std::make_unique<SandboxBroker::Policy>()")) == ["Content", "RDD", "Utility"]
+# 160 shape: MakeUnique, socket function present -> four scopes
+assert labels(text("MakeUnique<SandboxBroker::Policy>()",
+                   "MakeUnique<SandboxBroker::Policy>()", socket=True)) == ["Content", "RDD", "Socket", "Utility"]
+# socket reintroduced with the new spelling -> still mapped, not retired
+assert labels(text("std::make_unique<SandboxBroker::Policy>()",
+                   "std::make_unique<SandboxBroker::Policy>()", socket=True)) == ["Content", "RDD", "Socket", "Utility"]
+
+# a renamed/argument-taking construction statement must fail closed
+for bad in ("std::make_unique<SandboxBroker::Policy>(arg)",
+            "std::make_unique<SandboxBroker::Policy>(*other)"):
+    try:
+        labels(text(bad, "std::make_unique<SandboxBroker::Policy>()"))
+        raise AssertionError("renamed anchor accepted")
+    except mod.PortError:
+        pass
+# two construction statements in one scope must fail closed
+try:
+    labels(text("std::make_unique<SandboxBroker::Policy>();\n  auto policy = std::make_unique<SandboxBroker::Policy>()",
+                "std::make_unique<SandboxBroker::Policy>()"))
+    raise AssertionError("duplicate anchor accepted")
+except mod.PortError:
+    pass
+# two definitions of one scope must fail closed
+try:
+    labels(text("std::make_unique<SandboxBroker::Policy>()",
+                "std::make_unique<SandboxBroker::Policy>()") + SOCKET * 2)
+    raise AssertionError("duplicate socket scope accepted")
+except mod.PortError:
+    pass
+print("OK")
+PY
+expect "160/161 shapes resolve, retirement logged, drift fails closed" contains "OK" "$WORK/stdout"
+
 printf '\n== %d passed, %d failed ==\n' "$PASS" "$FAIL"
 [ "$FAIL" = "0" ]

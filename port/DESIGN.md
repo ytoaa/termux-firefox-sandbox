@@ -338,3 +338,36 @@ tab: it is dated evidence for the fix described above, not noise to erase.
   never fed to the tracker or its dedup set, and promoted to a real anomaly
   only past a 24h/3x-limit hard bound (or when a re-dispatch fails). Scenario
   [46] pins that split.
+
+### Firefox 161 upstream refactors (2026-12-06)
+
+The daily build went red from 2026-11-19 through 2026-12-05 (17 runs) with
+`PORT ERROR: RDD: policy construction anchor changed`. Root cause was upstream
+drift, not a transient fault; the fail-closed anchor caught it exactly as
+designed. Diffing the pinned 161.0.1 source against the last built 160.0.1:
+
+- `MakeUnique<SandboxBroker::Policy>()` became
+  `std::make_unique<SandboxBroker::Policy>()` in RDD/Utility/HWInference.
+- The socket-process sandbox was **removed outright**: both
+  `SandboxBrokerPolicyFactory::GetSocketProcessPolicy` and
+  `class SocketProcessSandboxPolicy` are gone (no references remain in
+  `security/`). `GetHWInferencePolicy` is still `#ifndef ANDROID`, so Android
+  builds never compile it.
+- `GetContentPolicy` now copies the cached common policy; `InitContentPolicy`
+  still constructs it with `new` and is still the single insertion point.
+
+Port changes:
+
+- `POLICY_CONSTRUCTION_ANCHORS` accepts either spelling; a scope must resolve
+  to exactly one construction statement or the build stops.
+- `RETIRED_SCOPES` names scopes upstream deleted (currently `Socket`, with the
+  release that removed it). A scope absent from the source is skipped **only**
+  when it is listed there and the whole function/class is gone; it is logged as
+  `RETIRED` in the build report and dropped from the implemented map. Every
+  other disappearance, duplication, or partial removal still fails closed.
+- `port.toml` keeps `Socket` declared (it is mapped on <=160) with the retirement
+  note. Harness scenario [47] pins the 160/161 shapes, the retirement rule, and
+  the renamed-anchor failure.
+
+Verified locally against the real 161.0.1 tree (broker + filter patches apply
+and both verifiers pass) before triggering the rebuild.

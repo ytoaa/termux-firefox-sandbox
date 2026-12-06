@@ -37,6 +37,28 @@ REQUIRED_COMPAT_KEYS = (
     "x11_socket_subpath",
 )
 
+# Two upstream spellings of the per-process policy construction statement.
+# Firefox 161 replaced mozilla::MakeUnique with std::make_unique in the broker
+# factory (RDD, Utility, HWInference).  Both name exactly one construction site
+# with identical semantics, so the port accepts either form but still refuses
+# a missing, duplicated, or mixed shape.
+POLICY_CONSTRUCTION_ANCHORS = (
+    "  auto policy = MakeUnique<SandboxBroker::Policy>();",
+    "  auto policy = std::make_unique<SandboxBroker::Policy>();",
+)
+
+# Process scopes that upstream retired outright, and the release that did it.
+# A scope listed in port.toml but absent from the source is tolerated ONLY when
+# named here: the whole function/class must be gone, and the retirement is
+# recorded in the build log.  Every other disappearance stays a hard failure.
+RETIRED_SCOPES = {
+    "Socket": (
+        "Firefox 161 removed the socket-process sandbox entirely: "
+        "SandboxBrokerPolicyFactory::GetSocketProcessPolicy and the "
+        "SocketProcessSandboxPolicy filter class no longer exist"
+    ),
+}
+
 
 def load_port_config() -> dict:
     """Load the port config; fail closed if it is absent or incomplete.
@@ -197,6 +219,50 @@ class Port:
             raise PortError(f"{label}: opening brace not found")
         close_pos = cls._code_brace_match(text, open_pos)
         return start, close_pos + 1
+
+    # Broker policy scopes this compatibility layer maps explicitly, declared
+    # here in the same order as port.toml.  The construction anchor is resolved
+    # against the source so a pure spelling change (161: MakeUnique ->
+    # std::make_unique) does not alter the patch shape.
+    BROKER_SCOPES = (
+        ("Content", "void SandboxBrokerPolicyFactory::InitContentPolicy()", True,
+         ("  SandboxBroker::Policy* policy = new SandboxBroker::Policy;",)),
+        ("RDD", "SandboxBrokerPolicyFactory::GetRDDPolicy(int aPid)", False,
+         POLICY_CONSTRUCTION_ANCHORS),
+        ("Socket", "SandboxBrokerPolicyFactory::GetSocketProcessPolicy(int aPid)", False,
+         POLICY_CONSTRUCTION_ANCHORS),
+        ("Utility", "SandboxBrokerPolicyFactory::GetUtilityProcessPolicy(int aPid)", False,
+         POLICY_CONSTRUCTION_ANCHORS),
+    )
+
+    def broker_targets(self, text: str, *, record_retired: bool = True):
+        """Resolve live broker policy scopes and their construction anchors.
+
+        Returns (scope needle, construction anchor, is_content, label) for every
+        scope still present upstream.  A scope whose entire function is gone is
+        skipped only when RETIRED_SCOPES names it (and the retirement is logged);
+        a duplicated, renamed, or half-removed scope still fails closed.
+        """
+        targets = []
+        for label, needle, is_content, anchors in self.BROKER_SCOPES:
+            count = text.count(needle)
+            if count == 0 and label in RETIRED_SCOPES:
+                if record_retired:
+                    self.record(f"{label} broker policy retired upstream", BROKER,
+                                "RETIRED", RETIRED_SCOPES[label])
+                continue
+            if count != 1:
+                raise PortError(
+                    f"{label} broker policy: expected exactly one scope anchor "
+                    f"{needle!r}, found {count}"
+                )
+            start, end = self.scope_bounds(text, needle, f"{label} broker policy")
+            scope = text[start:end]
+            hits = [anchor for anchor in anchors if scope.count(anchor)]
+            if len(hits) != 1 or scope.count(hits[0]) != 1:
+                raise PortError(f"{label}: policy construction anchor changed")
+            targets.append((needle, hits[0], is_content, label))
+        return targets
 
     def replace_once(self, rel: Path, name: str, old: str, new: str) -> None:
         path = self.p(rel)
@@ -488,12 +554,7 @@ class Port:
 
         # Add process-scoped calls using stable function declarations rather
         # than relying on the location/order of upstream /usr paths.
-        targets = [
-            ("void SandboxBrokerPolicyFactory::InitContentPolicy()", "  SandboxBroker::Policy* policy = new SandboxBroker::Policy;", True, "Content"),
-            ("SandboxBrokerPolicyFactory::GetRDDPolicy(int aPid)", "  auto policy = MakeUnique<SandboxBroker::Policy>();", False, "RDD"),
-            ("SandboxBrokerPolicyFactory::GetSocketProcessPolicy(int aPid)", "  auto policy = MakeUnique<SandboxBroker::Policy>();", False, "Socket"),
-            ("SandboxBrokerPolicyFactory::GetUtilityProcessPolicy(int aPid)", "  auto policy = MakeUnique<SandboxBroker::Policy>();", False, "Utility"),
-        ]
+        targets = self.broker_targets(text)
         for needle, policy_anchor, is_content, label in targets:
             start, end = self.scope_bounds(text, needle, f"{label} broker policy")
             scope = text[start:end]
@@ -713,7 +774,16 @@ class Port:
 
         # Socket and Utility override PrctlPolicy, so mirror the narrow Termux
         # rules into those overrides instead of weakening the common default.
-        for class_name in ("SocketProcessSandboxPolicy", "UtilitySandboxPolicy"):
+        # Firefox 161 retired the socket-process filter class entirely; the
+        # absence is accepted only through RETIRED_SCOPES and is logged.
+        for class_name, scope_label in (
+            ("SocketProcessSandboxPolicy", "Socket"),
+            ("UtilitySandboxPolicy", "Utility"),
+        ):
+            if text.count(f"class {class_name}") == 0 and scope_label in RETIRED_SCOPES:
+                self.record(f"{class_name} retired upstream", rel, "RETIRED",
+                            RETIRED_SCOPES[scope_label])
+                continue
             s, e = self.scope_bounds(text, f"class {class_name}", class_name)
             scope = text[s:e]
             scope, did = self._patch_prctl_scope(scope, class_name)
@@ -885,16 +955,28 @@ class Port:
                 raise PortError(f"runtime helper unexpectedly grants write/create: {bad}")
 
         targets = [
-            ("void SandboxBrokerPolicyFactory::InitContentPolicy()", "AddTermuxRuntimeReadPaths(policy);", "Content"),
-            ("SandboxBrokerPolicyFactory::GetRDDPolicy(int aPid)", "AddTermuxRuntimeReadPaths(policy.get());", "RDD"),
-            ("SandboxBrokerPolicyFactory::GetSocketProcessPolicy(int aPid)", "AddTermuxRuntimeReadPaths(policy.get());", "Socket"),
-            ("SandboxBrokerPolicyFactory::GetUtilityProcessPolicy(int aPid)", "AddTermuxRuntimeReadPaths(policy.get());", "Utility"),
+            (needle,
+             "AddTermuxRuntimeReadPaths(policy);" if is_content
+             else "AddTermuxRuntimeReadPaths(policy.get());",
+             label)
+            for needle, _anchor, is_content, label in self.broker_targets(text, record_retired=False)
         ]
         labels = [label for _, _, label in targets]
-        if labels != self.runtime_policy_scopes:
+        # Declared-order check, allowing a declared scope to be absent only when
+        # upstream retired it wholesale (RETIRED_SCOPES) and it is therefore not
+        # part of the implemented map.
+        expected = [scope for scope in self.runtime_policy_scopes if scope in labels]
+        if labels != expected:
             raise PortError(
                 f"port.toml runtime_policy_scopes {self.runtime_policy_scopes!r} "
                 f"does not match implemented policy map {labels!r}"
+            )
+        unaccounted = [s for s in self.runtime_policy_scopes
+                       if s not in labels and s not in RETIRED_SCOPES]
+        if unaccounted:
+            raise PortError(
+                f"port.toml runtime_policy_scopes names scopes absent from the "
+                f"source and not retired: {unaccounted!r}"
             )
         for needle, call, label in targets:
             s, e = self.scope_bounds(text, needle, f"verify {label}")
@@ -962,7 +1044,16 @@ class Port:
         if "AddTermuxRuntimeReadPaths" in gmp or f'"{self.prefix}/lib"' in gmp:
             raise PortError("GMP sandbox must not inherit broad Termux runtime-library access")
 
-        for class_name in ("SandboxPolicyCommon", "SocketProcessSandboxPolicy", "UtilitySandboxPolicy"):
+        for class_name, scope_label in (
+            ("SandboxPolicyCommon", None),
+            ("SocketProcessSandboxPolicy", "Socket"),
+            ("UtilitySandboxPolicy", "Utility"),
+        ):
+            if scope_label and text.count(f"class {class_name}") == 0 and scope_label in RETIRED_SCOPES:
+                # Upstream retired this scope outright; nothing to verify, and
+                # patch_filter already recorded it.  Only a *whole* class can be
+                # absent here — a partial removal would have failed earlier.
+                continue
             s, e = self.scope_bounds(text, f"class {class_name}", f"verify {class_name}")
             scope = text[s:e]
             if "PR_GET_DUMPABLE" not in scope or "PR_PAC_RESET_KEYS" not in scope:
