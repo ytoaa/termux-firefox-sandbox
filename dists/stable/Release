@@ -3,19 +3,19 @@ Label: Termux Firefox sandbox port
 Suite: stable
 Codename: stable
 Version: 2026-12-06
-Date: Sun, 06 Dec 2026 08:49:04 +0000
+Date: Sun, 06 Dec 2026 18:00:49 +0000
 Architectures: aarch64
 Components: main
 Description: Validated sandbox-port Firefox builds (version-lead scheme)
 MD5Sum:
- de8d5d9faa56e5d615e8f92018086d54 7863 main/binary-aarch64/Packages
- 04352acd5ced49f2c310f75e8d7bdd08 1539 main/binary-aarch64/Packages.gz
+ 80beaf8b39373bdf4b3388ab7f2ea802 7863 main/binary-aarch64/Packages
+ d94acf1c1825e3bed00e38f6b2634635 1538 main/binary-aarch64/Packages.gz
 SHA1:
- 82f9fd0a11ded8626edb3a0fb5816a479ea51fd9 7863 main/binary-aarch64/Packages
- d0b1844565c6f38dbc0f9c60c58e482b4fda764b 1539 main/binary-aarch64/Packages.gz
+ acb16aaab934c0611265fa37d7499325b3fb1ea4 7863 main/binary-aarch64/Packages
+ b48f792b75ff54382b640fe3bc7cac07cfbe01fe 1538 main/binary-aarch64/Packages.gz
 SHA256:
- ad7a3c464c0df9271fe58764e0bc932e613931315752ece97eaee8243e0fc0f7 7863 main/binary-aarch64/Packages
- a07a4cccb72b242d193823c5624bcb41be6a4e589991982c32c44ae69ff2c0d5 1539 main/binary-aarch64/Packages.gz
+ 007785a50fcc7ea4e6818771990c7867ba2a9d26670a37670a52411a05eed4b7 7863 main/binary-aarch64/Packages
+ 1000e9d61c22802302c7eecc18ed8283bc98e66571d0e0dc887f898969aeecaf 1538 main/binary-aarch64/Packages.gz
 SHA512:
- a28014948d9f1ac7230bed22aaf3a40b2149193dbecc260e9217e149c01ebe7c905b873d5da133e6a88bba504db4438c13346c2f634edb537e1ccc1b720814c0 7863 main/binary-aarch64/Packages
- e7954c16a98391698aa527cc57656e5757428eb3db4adcaff413b32939c9b17c04b2eda4d96614cc2eb877ac337516dbe56f2f22c7ba7b0db06a638b05f07026 1539 main/binary-aarch64/Packages.gz
+ e9d869cd6e99cb5b2345d718dfa3681062ccb70479583d74e1af7512a437d9e9e70de58f20406cf0344da18bb1a47c29979fb5da5d553846fedc454109f03ff8 7863 main/binary-aarch64/Packages
+ 2afbaeb300963de0acd52c9fa9ee5f0429858e0cff475ab378ac46c887b6f2f7be0d63df4e138a2f9e92caeea6a0d0f53134dcad04283aa72117988dded1ea0d 1538 main/binary-aarch64/Packages.gz
