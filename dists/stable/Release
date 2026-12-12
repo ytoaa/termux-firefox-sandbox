@@ -2,20 +2,20 @@ Origin: ytoaa/termux-firefox-sandbox (apt channel)
 Label: Termux Firefox sandbox port
 Suite: stable
 Codename: stable
-Version: 2026-12-11
-Date: Fri, 11 Dec 2026 02:42:09 +0000
+Version: 2026-12-12
+Date: Sat, 12 Dec 2026 02:32:59 +0000
 Architectures: aarch64
 Components: main
 Description: Validated sandbox-port Firefox builds (version-lead scheme)
 MD5Sum:
- f26c182ffeb0da8783cf96cba4d1ecaf 8660 main/binary-aarch64/Packages
- 5d34ce51653372ad9cc80f511a22cb3d 1652 main/binary-aarch64/Packages.gz
+ 07c573ea6602a092aa2422ccc9fdef6d 8660 main/binary-aarch64/Packages
+ 9402f360ae214051f093db740b7de7cb 1653 main/binary-aarch64/Packages.gz
 SHA1:
- 861993daeed7952942e211c8e117fdf3b084c05e 8660 main/binary-aarch64/Packages
- 631b1a5eef454017d2be18ad9cfa436b857b275d 1652 main/binary-aarch64/Packages.gz
+ 8bd38bea8ce22c106eec56415087ec708a689b41 8660 main/binary-aarch64/Packages
+ 7d339e86930b603c585c076312efcdb09fec8c0a 1653 main/binary-aarch64/Packages.gz
 SHA256:
- 108441cb0422ebf4920f8e5ef02e9324d30baec5ebeef83f046b5f1b91568dbc 8660 main/binary-aarch64/Packages
- 7ef97af6061312c81efcb7a7662b30c6403206e2363329d7663889f5153b86b2 1652 main/binary-aarch64/Packages.gz
+ 727dc7443d08ca8d8405fc7e383896452cf6429fbd7e64dcd5f976765afedc14 8660 main/binary-aarch64/Packages
+ d6e83bf812aeec8d5dd8af3e68a0c7ca69d5f92639f55a87ec0f172604366b7f 1653 main/binary-aarch64/Packages.gz
 SHA512:
- 7496d4a14d8da033812675f5b26a634fb09c9f6da58bb63d26c397fd33ee5b3c8b804f199c7847b4b638be9094b6262b4b777a484f1e10beda8da0cdf3d397fb 8660 main/binary-aarch64/Packages
- 49264214b27e80ce32c4ce31c6c88ee1776f7e713c37273d943627e528edc1766088fb518d3bbe790319a6966670d37cda351b43ebdc5a9c15e6fba421e2bd97 1652 main/binary-aarch64/Packages.gz
+ 246387d935bcb59c60924a67240635a7353caf89da1e2c89c5c1ae004b43cbf6c247d2017196bf7dba43bad50f08cb77c0fc8337a011a3f96d1a261bb897cd3f 8660 main/binary-aarch64/Packages
+ 51f344f4338619d280a8c7ec73cb8a1f5a64dc66a0997554ba00ad8cc6fe57d851914c32af6e2194ce0fe8a0f638ef73c8057c4fd40b1a9d199e78e281c1501e 1653 main/binary-aarch64/Packages.gz
