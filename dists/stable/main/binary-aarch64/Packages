@@ -147,7 +147,7 @@ Homepage: https://www.mozilla.org/firefox
 Depends: ffmpeg, fontconfig, freetype, gdk-pixbuf, glib, gtk3, libandroid-shmem, libandroid-glob, libandroid-spawn, libc++, libcairo, libevent, libffi, libice, libicu, libjpeg-turbo, libnspr, libnss, libpixman, libsm, libvpx, libwayland, libwebp, libx11, libxcb, libxcomposite, libxdamage, libxext, libxfixes, libxkbcommon, libxrandr, libxtst, pango, pulseaudio, zlib
 Description: Mozilla Firefox web browser
 Filename: pool/main/f/firefox/firefox_162.1-1.2.4.7_aarch64.deb
-Size: 71497656
-MD5sum: f295709e0211d6a9b254fcd5b405ff5b
-SHA1: 78ef407af38a40d003110bb701072ed32a85d0c1
-SHA256: 345771467bfbc50fac76f550a8ad8304c189d4fbb14383a40a785df52f0c08f5
+Size: 71495212
+MD5sum: 31cd5ee88c34ecab32d3c0de86894436
+SHA1: 9faccb35711925ac5fb0077fa48259f7870767b1
+SHA256: 3e80b47b502e982e882895bf117d32da138e7bcfd2f314f062668ecf59b4a053
