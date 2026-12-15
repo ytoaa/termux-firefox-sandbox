@@ -151,3 +151,17 @@ Size: 71495212
 MD5sum: 31cd5ee88c34ecab32d3c0de86894436
 SHA1: 9faccb35711925ac5fb0077fa48259f7870767b1
 SHA256: 3e80b47b502e982e882895bf117d32da138e7bcfd2f314f062668ecf59b4a053
+
+Package: firefox
+Architecture: aarch64
+Installed-Size: 290952
+Maintainer: @termux
+Version: 162.1.1-1.2.4.7
+Homepage: https://www.mozilla.org/firefox
+Depends: ffmpeg, fontconfig, freetype, gdk-pixbuf, glib, gtk3, libandroid-shmem, libandroid-glob, libandroid-spawn, libc++, libcairo, libevent, libffi, libice, libicu, libjpeg-turbo, libnspr, libnss, libpixman, libsm, libvpx, libwayland, libwebp, libx11, libxcb, libxcomposite, libxdamage, libxext, libxfixes, libxkbcommon, libxrandr, libxtst, pango, pulseaudio, zlib
+Description: Mozilla Firefox web browser
+Filename: pool/main/f/firefox/firefox_162.1.1-1.2.4.7_aarch64.deb
+Size: 71523440
+MD5sum: df0596237b5fd815e978826234d924d1
+SHA1: 6b8ee5dc10a9b07b5d01eb7a26e3fb65a72bfacf
+SHA256: 56bdfde75ea69840f340c3780b58e7d3aa0cb82d95a10ae745a7d3d2ab5b9fa2
