@@ -154,14 +154,14 @@ SHA256: 3e80b47b502e982e882895bf117d32da138e7bcfd2f314f062668ecf59b4a053
 
 Package: firefox
 Architecture: aarch64
-Installed-Size: 290952
+Installed-Size: 290956
 Maintainer: @termux
 Version: 162.1.1-1.2.4.7
 Homepage: https://www.mozilla.org/firefox
 Depends: ffmpeg, fontconfig, freetype, gdk-pixbuf, glib, gtk3, libandroid-shmem, libandroid-glob, libandroid-spawn, libc++, libcairo, libevent, libffi, libice, libicu, libjpeg-turbo, libnspr, libnss, libpixman, libsm, libvpx, libwayland, libwebp, libx11, libxcb, libxcomposite, libxdamage, libxext, libxfixes, libxkbcommon, libxrandr, libxtst, pango, pulseaudio, zlib
 Description: Mozilla Firefox web browser
 Filename: pool/main/f/firefox/firefox_162.1.1-1.2.4.7_aarch64.deb
-Size: 71519004
-MD5sum: 6ab2282bfcb4ad3dc8be4a2c2b0b7c5d
-SHA1: 8d44995d0f30e3fb3fbc93e2859276b4a94dabe7
-SHA256: 09be963c7dbf05bd0d9295f0cdf959c5bcd49bfc4fd3d37aeacc955beb1c8161
+Size: 71516860
+MD5sum: bce2bc26eca62493ccf981581669e951
+SHA1: 15f95093275f253e0d0f9ad84218a17da6539cce
+SHA256: b2630f0f571c7a0093feeb91ba32b6f48a593e5a0e27cff0c46054af7c5ab061
